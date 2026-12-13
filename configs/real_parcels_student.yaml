@@ -1,0 +1,11 @@
+# Same site as real_parcels.yaml, but with the fast YOLO11n-seg student distilled from the YOLOE
+# teacher on the first part of the clip only (tools/distill.py). Evaluate on the rest:
+#   python tools/evaluate.py --run out/real_parcels_student --gt data/real/ground_truth/parcels.json --t-min 10
+extends: configs/real_parcels.yaml
+detector:
+  image_seg:
+    weights: models/site_student_seg.pt
+    conf: 0.25
+    exclude_names: []
+tracker:
+  conf_high: 0.4

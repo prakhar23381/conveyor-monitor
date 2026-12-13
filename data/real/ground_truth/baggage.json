@@ -1,0 +1,31 @@
+{
+  "clip": "data/real/clips/baggage.mp4",
+  "source": "Pexels video 13876734 (Belt Conveyor at Airport), free licence; re-encoded 1280x720 @ 30 fps",
+  "method": "Hand-annotated from stabilised frames every 0.5 s with the count line drawn. t = time the bag's centre crosses the line (+-0.3 s). The bag already past the line at t=0 is not included.",
+  "count_line_x_mm": 1110,
+  "crossings": [
+    {"t": 3.0, "direction": 1, "label": "black hard case"},
+    {"t": 5.6, "direction": 1, "label": "navy case with tag"},
+    {"t": 7.5, "direction": 1, "label": "large blue case"},
+    {"t": 9.1, "direction": 1, "label": "grey soft case, pink tag"},
+    {"t": 11.8, "direction": 1, "label": "floral case"},
+    {"t": 14.6, "direction": 1, "label": "large black case, yellow tag"},
+    {"t": 16.7, "direction": 1, "label": "black/grey backpack"},
+    {"t": 18.7, "direction": 1, "label": "small black case"},
+    {"t": 23.0, "direction": 1, "label": "purple case with ribbon"},
+    {"t": 38.4, "direction": 1, "label": "small red case (person walking past just before)"},
+    {"t": 42.25, "direction": 1, "label": "large red case"},
+    {"t": 45.8, "direction": 1, "label": "teal case"},
+    {"t": 47.7, "direction": 1, "label": "magenta case - crosses while a person walks in front of the camera", "tol_s": 4.0},
+    {"t": 56.0, "direction": 1, "label": "navy case"},
+    {"t": 58.8, "direction": 1, "label": "beige case"},
+    {"t": 61.7, "direction": 1, "label": "magenta case 2"},
+    {"t": 63.3, "direction": 1, "label": "navy case 2"},
+    {"t": 64.75, "direction": 1, "label": "grey case"},
+    {"t": 69.25, "direction": 1, "label": "large purple case with ribbon"},
+    {"t": 70.9, "direction": 1, "label": "small teal case"},
+    {"t": 72.4, "direction": 1, "label": "navy duffel bag"}
+  ],
+  "final_count": 21,
+  "notes": "Belt runs continuously (~0.45 m/s). Empty belt 26-37 s. People walk between camera and belt at 0-1 s, 19-21 s, 35-38 s, 47-48.5 s. Scale from a 75 cm suitcase (+-15%)."
+}

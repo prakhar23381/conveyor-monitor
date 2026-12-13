@@ -1,0 +1,22 @@
+{
+  "clip": "data/real/clips/parcels.mp4",
+  "source": "Pexels video 5903898 (Packages Moving on a Conveyor Belt), free licence; re-encoded 1280x720 @ 30 fps",
+  "method": "Hand-annotated from stabilised frames every 0.5 s with the count line drawn on the belt plane. t = time the parcel's footprint centre crosses the line (+-0.3 s).",
+  "count_line_x_mm": 670,
+  "crossings": [
+    {"t": 0.6, "direction": 1, "label": "DURU carton (already on the line at t=0)", "tol_s": 1.0},
+    {"t": 2.8, "direction": 1, "label": "blue wrapped parcel"},
+    {"t": 4.3, "direction": 1, "label": "black parcel 1 (touching next)"},
+    {"t": 6.1, "direction": 1, "label": "black parcel 2 (touching both neighbours)"},
+    {"t": 7.8, "direction": 1, "label": "black/white parcel 3"},
+    {"t": 10.8, "direction": 1, "label": "small brown carton"},
+    {"t": 13.4, "direction": 1, "label": "large white carton (TURKIYE)"},
+    {"t": 16.6, "direction": 1, "label": "orange YDS carton"},
+    {"t": 19.1, "direction": 1, "label": "white 'ns' parcel"}
+  ],
+  "final_count": 9,
+  "manual_speed_checks": [
+    {"what": "small brown carton, two bottom corners tracked by hand, frames 345 -> 390 (1.5 s)", "speed_mm_s": [143.0, 155.4]}
+  ],
+  "notes": "Absolute scale assumes a 1.0 m wide belt (tools/calibrate_vp.py, focal 933 px, level camera). Belt never stops in this clip; see parcels_perturbed for stop / slowdown / lighting tests."
+}

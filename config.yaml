@@ -1,0 +1,136 @@
+# Conveyor monitor configuration.
+# Geometry (where the belt, speed lane and counting line are) lives in the
+# `geometry` section and is copied into calibration.yaml by tools/calibrate.py.
+# All distances are millimetres in the rectified belt frame:
+#   x = along the belt (positive = downstream), y = across the belt.
+
+source: 0                     # webcam index, RTSP/HTTP URL, or video file
+capture:
+  width: 1280
+  height: 720
+  fps: 30
+  realtime: false             # for files: pace playback at the recorded fps
+
+calibration_file: calibration.yaml
+
+geometry:
+  canvas_length_mm: 1200      # rectified canvas: x in [0, L]
+  canvas_width_mm: 600        #                   y in [0, W]
+  mm_per_px: 2.0              # rectified resolution
+  belt_y_mm: [70, 458]        # band where objects travel (excludes speed lane)
+  lane_y_mm: [478, 522]       # textured speed lane, kept clear of objects
+  count_line_x_mm: 650
+  entry_x_mm: 100
+  exit_x_mm: 1100
+  # Point on the belt plane directly below the camera (plumb line), belt-frame mm.
+  # Used to measure object speed at the ground-contact edge: the tops of tall
+  # objects appear to move faster (v * H / (H - h)) from an off-angle camera.
+  # null = use the mask centroid.
+  camera_ground_point_mm: [900, 1500]
+
+aruco:
+  dictionary: DICT_4X4_50
+  # marker id -> centre of the marker in the belt frame (mm)
+  markers:
+    0: [40, 30]
+    1: [1160, 30]
+    2: [1160, 570]
+    3: [40, 570]
+  drift_check_every_s: 5.0
+  drift_warn_px: 4.0
+
+preprocess:
+  gain_normalise: true
+  gain_ref_frames: 15         # frames used to learn the reference brightness
+  gain_limits: [0.4, 3.0]
+  jump_threshold: 0.15        # |log(brightness ratio)| per frame that counts as a light switch
+  clahe: false
+
+belt_speed:
+  methods: [phase_corr_lane, lk_flow, object_consensus]
+  phase_corr:
+    min_response: 0.06
+    meas_std_mm_s: 6.0
+    max_shift_frac: 0.4
+  lk_flow:
+    max_corners: 200
+    min_points: 15
+    meas_std_mm_s: 15.0
+  consensus:
+    meas_std_mm_s: 25.0
+  kalman:
+    process_acc_std: 400.0     # mm/s^2 per sqrt(s) on the acceleration state
+    gate_sigma: 5.0
+    reset_after_rejects: 4
+  stop_threshold_mm_s: 6.0
+  stop_hold_s: 0.3
+  resume_hold_s: 0.2
+  low_conf: 0.25
+
+detector:
+  type: classical             # classical | yolo
+  min_area_mm2: 600
+  max_across_frac: 0.92       # reject full-width stripes (belt seams)
+  classical:
+    blur: 5
+    chroma_thresh: 5.0        # z-score in Lab a/b
+    bright_thresh: 4.5        # z-score in L (brighter than belt)
+    dark_thresh: 4.5          # z-score in L (darker than belt) ...
+    shadow_ratio: 0.35        # ... and below this fraction of belt brightness
+    sigma_floor_l: 5.0
+    sigma_floor_ab: 2.5
+    learn_rate: 0.03
+    freeze_when_stopped: true
+    split_touching: true
+    h_maxima_px: 4.0
+    edge_cut: true
+    chroma_merge: 0.035       # merge split parts whose chromaticity (r,g,b)/(r+g+b) differs less than this
+  yolo:
+    weights: models/belt_obj_seg.pt
+    imgsz: 416                # must match the training size
+    conf_low: 0.10
+    iou: 0.5
+    device: auto              # auto | cpu | mps | cuda:0
+
+tracker:
+  conf_high: 0.40
+  n_init: 3
+  tentative_max_misses: 1
+  max_lost_belt_mm: 250
+  max_lost_s: 8.0
+  iou_weight: 0.6
+  dist_weight: 0.4
+  max_cost: 0.85
+  min_gate_mm: 40
+  slip_gain: 0.3
+  history_s: 30.0
+
+counter:
+  hysteresis_mm: 15
+  mode: net                   # net | gross
+  dup_guard_mm: 40
+  dup_guard_y_mm: 30
+  dup_memory_s: 30.0
+  dup_containment: 0.5        # a crossing box this much inside a counted box = fragment
+  fallback_min_hits: 8        # exit fallback only for well-established riding tracks ...
+  fallback_last_seen_mm: 120  # ... last actually seen within this distance before the line
+
+object_speed:
+  window_s: 0.5
+  min_points: 4
+  slip_flag_mm_s: 20
+  slip_flag_ratio: 0.10
+
+state:
+  run_threshold_mm_s: 12
+  accel_threshold_mm_s2: 60
+  hold_s: 0.3
+  degraded_conf: 0.2
+  degraded_hold_s: 1.0
+
+output:
+  dir: out
+  show_window: true
+  save_video: null            # e.g. out/run.mp4
+  panel_width: 400
+  sparkline_s: 30

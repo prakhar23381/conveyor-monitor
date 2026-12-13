@@ -1,0 +1,7 @@
+numpy>=1.24
+scipy>=1.10
+pyyaml>=6.0
+opencv-contrib-python>=4.8
+ultralytics>=8.4      # YOLO / YOLOE detectors and training (weights download on first use)
+matplotlib>=3.7       # evaluation plots
+pytest>=7

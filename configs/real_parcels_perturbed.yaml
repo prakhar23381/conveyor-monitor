@@ -1,0 +1,56 @@
+# Same site as real_parcels.yaml, on the perturbed clip from tools/perturb.py (slow-down, stop, lights dimmed).
+# Real footage: parcels on a flat sorting belt (Pexels clip 5903898, handheld phone,
+# low oblique angle, re-encoded to 1280x720 @ 30 fps). Only what differs from config.yaml.
+extends: config.yaml
+source: data/real/clips/parcels_perturbed.mp4
+calibration_file: data/real/calib/parcels.yaml
+
+geometry:
+  canvas_length_mm: 1343      # written by tools/calibrate_vp.py (assumes a 1.0 m wide belt)
+  canvas_width_mm: 1000
+  mm_per_px: 4.0
+  belt_y_mm: [200, 985]      # 0-200 mm is the static far rail
+  lane_y_mm: [880, 960]      # no painted speed lane: dirt texture along the near edge of the belt
+  count_line_x_mm: 670
+  entry_x_mm: 120
+  exit_x_mm: 1220
+  camera_ground_point_mm: auto
+
+stabilize:
+  enabled: true
+  reference_image: data/real/calib/parcels_ref.png
+  exclude_above_belt_px: 260
+
+detector:
+  type: image_seg
+  min_area_mm2: 4000
+  max_across_frac: 1.5         # footprints of tall boxes are smeared across the band by the clip; seams are not an issue here
+  image_seg:
+    weights: yoloe-11s-seg-pf.pt
+    imgsz: 640
+    conf: 0.12
+    footprint_depth_mm: 450
+    max_canvas_frac: 0.3
+
+belt_speed:
+  # lk_flow is left out: features on the tops of tall boxes (above the plane) leak into it and read fast
+  methods: [phase_corr_lane, object_consensus]
+  phase_corr:
+    meas_std_mm_s: 20.0       # low-texture belt: trust single readings less
+  kalman:
+    process_acc_std: 150.0
+
+tracker:
+  min_gate_mm: 60
+  gate_frac: 0.25            # belt odometry predicts well; a loose gate lets IDs hop between touching parcels
+  match_point: ground
+  x_gate_mm: 70              # max along-belt prediction error before it is "another object"
+  conf_high: 0.25           # prompt-free YOLOE scores run lower than a trained model
+  max_lost_belt_mm: 350
+
+counter:
+  dup_guard_mm: 60
+
+object_speed:
+  slip_flag_mm_s: 35          # real measurements are noisier than the simulator
+  slip_flag_ratio: 0.2

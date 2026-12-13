@@ -1,0 +1,56 @@
+# Real footage: airport baggage belt (Pexels clip 13876734, handheld phone with large drift, bags travel left to right,
+# people walking past in front, long empty stretches). Re-encoded to 1280x720 @ 30 fps.
+# The camera faces the belt almost square on, so a 4-point calibration of the slat band
+# is used. Scale: a 75 cm checked suitcase spans 432 px at the front edge (~1.74 mm/px).
+extends: config.yaml
+source: data/real/clips/baggage.mp4
+calibration_file: data/real/calib/baggage.yaml
+
+geometry:
+  canvas_length_mm: 2227
+  canvas_width_mm: 600
+  mm_per_px: 4.0
+  belt_y_mm: [0, 600]
+  lane_y_mm: [380, 580]       # slat texture near the front lip
+  count_line_x_mm: 1110
+  entry_x_mm: 150
+  exit_x_mm: 2080
+  camera_ground_point_mm: null   # square-on view: height does not shift objects along the belt
+
+stabilize:
+  enabled: true
+  reference_image: data/real/calib/baggage_ref.png
+  exclude_above_belt_px: 130
+
+detector:
+  type: image_seg
+  min_area_mm2: 40000         # bags are far larger; this drops ribbons and tags detected on their own
+  max_across_frac: 1.5
+  image_seg:
+    weights: yoloe-11s-seg-pf.pt
+    imgsz: 640
+    conf: 0.12
+    footprint_depth_mm: 0
+    max_canvas_frac: 0.6       # a big case fills a third of this narrow view
+
+belt_speed:
+  methods: [phase_corr_lane, object_consensus]
+  phase_corr:
+    meas_std_mm_s: 20.0
+  kalman:
+    process_acc_std: 150.0
+
+tracker:
+  min_gate_mm: 80
+  gate_frac: 0.25
+  x_gate_mm: 120
+  conf_high: 0.25
+  max_lost_belt_mm: 600       # people walking past hide bags for a second or more
+  max_lost_s: 6.0
+
+counter:
+  dup_guard_mm: 80
+
+object_speed:
+  slip_flag_mm_s: 35          # real measurements are noisier than the simulator
+  slip_flag_ratio: 0.2

@@ -1,0 +1,34 @@
+{
+  "frames": 2218,
+  "final_count": 21,
+  "forward": 21,
+  "backward": 0,
+  "duplicates_suppressed": 0,
+  "exit_fallback_counts": 0,
+  "belt_odometry_mm": 32286.4098577156,
+  "time_in_state_s": {
+    "STOPPED": 0.0999999999999962,
+    "RUNNING": 65.36666666666667,
+    "ACCELERATING": 3.899999999999996,
+    "DECELERATING": 3.7666666666666693,
+    "REVERSING": 0.7666666666666728
+  },
+  "stops": [
+    [
+      0.0,
+      0.03333333333333333
+    ],
+    [
+      48.36666666666667,
+      48.43333333333333
+    ]
+  ],
+  "stage_ms": {
+    "stabilize": 60.830528385087476,
+    "rectify": 0.9368285022990235,
+    "detect": 111.81883148951093,
+    "belt": 2.1151809987962933,
+    "track": 0.5825917859110332
+  },
+  "dropped_frames": 0
+}
