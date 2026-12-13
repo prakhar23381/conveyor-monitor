@@ -1,4 +1,4 @@
-# Evaluation: `out/bench/yolo/sim_stopgo` vs `/Users/PrakharSaxena/Documents/Code/Guardex AI/data/ground_truth/sim_stopgo.json`
+# Evaluation: `out/bench/yolo/sim_stopgo` vs `data/ground_truth/sim_stopgo.json`
 
 ## Counting
 
